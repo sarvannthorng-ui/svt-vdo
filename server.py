@@ -301,7 +301,7 @@ class SVTRequestHandler(SimpleHTTPRequestHandler):
                         'skip_download': True,
                         'extractor_args': {
                             'youtube': {
-                                'player_client': ['android', 'ios', 'web']
+                                'player_client': ['android', 'ios']
                             }
                         }
                     }
@@ -434,7 +434,7 @@ class SVTRequestHandler(SimpleHTTPRequestHandler):
                         'no_warnings': True,
                         'extractor_args': {
                             'youtube': {
-                                'player_client': ['android', 'ios', 'web']
+                                'player_client': ['android', 'ios']
                             }
                         }
                     }
@@ -451,15 +451,15 @@ class SVTRequestHandler(SimpleHTTPRequestHandler):
                     else:
                         # Video format
                         if quality == '4k':
-                            ydl_opts['format'] = f'bestvideo[height<=2160]+bestaudio/best[height<=2160]/best'
+                            ydl_opts['format'] = 'bestvideo*[height<=2160]+bestaudio/best[height<=2160]/best[ext=mp4]/best'
                         elif quality == '1080p':
-                            ydl_opts['format'] = f'bestvideo[height<=1080]+bestaudio/best[height<=1080]/best'
+                            ydl_opts['format'] = 'bestvideo*[height<=1080]+bestaudio/best[height<=1080]/best[ext=mp4]/best'
                         elif quality == '720p':
-                            ydl_opts['format'] = f'bestvideo[height<=720]+bestaudio/best[height<=720]/best'
+                            ydl_opts['format'] = 'bestvideo*[height<=720]+bestaudio/best[height<=720]/best[ext=mp4]/best'
                         elif quality == '480p':
-                            ydl_opts['format'] = f'bestvideo[height<=480]+bestaudio/best[height<=480]/best'
+                            ydl_opts['format'] = 'bestvideo*[height<=480]+bestaudio/best[height<=480]/best[ext=mp4]/best'
                         else:
-                            ydl_opts['format'] = 'bestvideo+bestaudio/best'
+                            ydl_opts['format'] = 'bestvideo*+bestaudio/best[ext=mp4]/best'
                         
                         ydl_opts['merge_output_format'] = fmt if fmt in ['mp4', 'mkv'] else 'mp4'
 
