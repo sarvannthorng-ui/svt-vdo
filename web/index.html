@@ -86,17 +86,7 @@
 
     <!-- Right Controls -->
     <div class="flex items-center gap-2">
-      <!-- Install to Home Screen Button -->
-      <button id="header-install-btn" onclick="triggerPwaInstall()" title="Install App to Phone Home Screen" class="px-2.5 sm:px-3 py-1.5 bg-gradient-to-r from-orange-500/20 to-emerald-500/20 hover:from-orange-500/30 hover:to-emerald-500/30 border border-orange-500/50 rounded-lg text-xs text-orange-400 font-medium flex items-center gap-1.5 transition shadow-sm">
-        <i class="fa-solid fa-cloud-arrow-down text-emerald-400"></i>
-        <span>Install App</span>
-      </button>
-
-      <!-- Mobile / iPad Connect Button -->
-      <button onclick="openMobileModal()" title="Use on Phone, iPad & Tablet" class="px-2.5 sm:px-3 py-1.5 bg-gradient-to-r from-cyan-950/70 to-slate-800 hover:from-cyan-900 hover:to-slate-700 border border-cyan-500/50 rounded-lg text-xs text-cyan-400 font-medium flex items-center gap-1.5 transition shadow-sm">
-        <i class="fa-solid fa-mobile-screen-button text-orange-400"></i>
-        <span>Phone &bull; iPad</span>
-      </button>
+      
       <button onclick="openDownloadFolder()" title="Open Downloads Folder" class="px-3 py-1.5 bg-slate-800/80 hover:bg-slate-700 border border-slate-700 rounded-lg text-xs text-amber-400 flex items-center gap-1.5 transition">
         <i class="fa-solid fa-folder-open"></i> <span class="hidden sm:inline">Folder</span>
       </button>
@@ -105,25 +95,6 @@
       </div>
     </div>
   </header>
-
-  <!-- MOBILE INSTALL BANNER -->
-  <div id="pwa-install-banner" class="bg-gradient-to-r from-[#0f172a] via-[#131c31] to-[#0f172a] border-b border-orange-500/30 px-4 py-2 flex items-center justify-between text-xs transition duration-300">
-    <div class="flex items-center gap-2.5">
-      <img src="apple-touch-icon.png" alt="Icon" class="w-8 h-8 rounded-lg shadow border border-slate-700/80 object-contain p-0.5 bg-[#090d16]" />
-      <div>
-        <p class="font-bold text-slate-100 leading-tight">ដំឡើង SVT-VDO លើ Home Screen</p>
-        <p class="text-[10px] text-cyan-400">ប្រើដូច Native App &bull; លឿនពេញអេក្រង់ &bull; ឥតគិតថ្លៃ</p>
-      </div>
-    </div>
-    <div class="flex items-center gap-2">
-      <button onclick="triggerPwaInstall()" class="px-3 py-1.5 bg-gradient-to-r from-orange-500 to-cyan-500 text-slate-950 font-bold rounded-lg shadow text-xs hover:opacity-90 transition">
-        <i class="fa-solid fa-download mr-1"></i> ដំឡើង (Install)
-      </button>
-      <button onclick="document.getElementById('pwa-install-banner').classList.add('hidden')" class="text-slate-400 hover:text-white p-1 text-xs">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-    </div>
-  </div>
 
   <!-- MAIN CONTAINER -->
   <div class="flex flex-1 overflow-hidden pb-16 md:pb-0">
@@ -238,11 +209,35 @@
                 <button onclick="pasteClipboard()" class="bg-[#131c31] hover:bg-slate-800 border border-slate-700 text-slate-200 font-medium text-xs sm:text-sm px-4 py-3 rounded-lg flex items-center justify-center gap-1.5 transition">
                   <i class="fa-regular fa-clipboard text-amber-400"></i> Paste
                 </button>
-                <button onclick="fetchVideoInfo()" class="bg-orange-500 hover:bg-orange-600 text-slate-950 font-bold text-xs sm:text-sm px-4 py-3 rounded-lg flex items-center justify-center gap-1.5 shadow-md transition">
-                  <i class="fa-solid fa-magnifying-glass"></i> Fetch Info
+                <button type="button" id="fetch-info-btn" onclick="fetchVideoInfo()" class="bg-orange-500 hover:bg-orange-600 text-slate-950 font-bold text-xs sm:text-sm px-4 py-3 rounded-lg flex items-center justify-center gap-1.5 shadow-md transition active:scale-95">
+                  <i class="fa-solid fa-magnifying-glass"></i> <span id="fetch-info-text">Fetch Info</span>
                 </button>
               </div>
             </div>
+          </div>
+
+          <!-- VIDEO PREVIEW CARD (Displays on Screen upon Fetch Info) -->
+          <div id="video-preview-card" class="hidden bg-gradient-to-r from-[#101b33] to-[#131c31] border border-cyan-500/50 rounded-xl p-4 shadow-lg transition-all duration-300">
+            <div class="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
+              <div class="relative shrink-0 w-full sm:w-44 h-28 rounded-lg overflow-hidden bg-black/60 border border-slate-700">
+                <img id="preview-thumb" src="" alt="Thumbnail" class="w-full h-full object-cover" />
+                <span id="preview-duration" class="absolute bottom-1 right-1 bg-black/80 text-white font-mono text-[10px] px-1.5 py-0.5 rounded"></span>
+              </div>
+              <div class="flex-1 space-y-1.5 min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] rounded font-bold uppercase" id="preview-source">YOUTUBE</span>
+                  <span class="text-xs text-slate-400 truncate" id="preview-uploader"></span>
+                </div>
+                <h4 id="preview-title" class="text-sm font-bold text-slate-100 line-clamp-2 leading-snug"></h4>
+                <p class="text-xs text-emerald-400 flex items-center gap-1.5 pt-1 font-semibold">
+                  <i class="fa-solid fa-circle-check text-emerald-400"></i> វីដេអូត្រៀមរួចរាល់សម្រាប់ទាញយក (Ready to Download)
+                </p>
+              </div>
+            </div>
+          </div>
+          <div id="preview-error-card" class="hidden bg-red-950/40 border border-red-500/50 rounded-xl p-3 text-xs text-red-300 flex items-center gap-2">
+            <i class="fa-solid fa-triangle-exclamation text-red-400 shrink-0 text-base"></i>
+            <span id="preview-error-text"></span>
           </div>
 
           <!-- SECTION 2: OPTIONS -->
@@ -362,14 +357,39 @@
 
           <!-- Video Selector -->
           <div class="bg-[#131c31] border border-slate-700/80 rounded-xl p-4 space-y-3">
-            <label class="text-xs text-slate-400 block font-semibold">Select Video to Trim</label>
-            <div class="flex flex-col sm:flex-row gap-2">
-              <select id="trim-file-select" onchange="onTrimFileSelected()" class="flex-1 bg-[#0b1120] border border-slate-700 rounded-lg p-2.5 text-sm text-slate-200 focus:outline-none">
-                <option value="">-- Choose a downloaded video from library --</option>
-              </select>
-              <button onclick="openDownloadFolder()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg text-xs text-slate-300 flex items-center gap-1.5 justify-center">
-                <i class="fa-solid fa-folder-open text-amber-400"></i> Open Folder
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <label class="text-xs text-slate-200 font-semibold flex items-center gap-1.5">
+                <i class="fa-solid fa-film text-cyan-400"></i> ជ្រើសរើសវីដេអូសម្រាប់ Trim / កាត់ត (Select Video)
+              </label>
+              <span class="text-[11px] text-slate-400">អាចរើសពីក្នុងកុំព្យូទ័រ/Phone ឬពី Library</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <!-- Local file picker button -->
+              <input type="file" id="trim-local-file" accept="video/*" class="hidden" onchange="onTrimLocalFileSelected(event)" />
+              <button type="button" onclick="document.getElementById('trim-local-file').click()" class="w-full px-4 py-3 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold rounded-lg text-xs flex items-center gap-2 justify-center shadow transition active:scale-95">
+                <i class="fa-solid fa-folder-open text-amber-300 text-sm"></i>
+                <span>📂 រើស Video ពីក្នុងកុំព្យូទ័រ / Phone (Browse File)</span>
               </button>
+
+              <!-- Library file dropdown -->
+              <div class="flex gap-1.5">
+                <select id="trim-file-select" onchange="onTrimFileSelected()" class="flex-1 bg-[#0b1120] border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none">
+                  <option value="">-- រើសពីបញ្ជី Library ដែលបានទាញយក --</option>
+                </select>
+                <button type="button" onclick="loadTrimmerFiles()" title="Refresh Library" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg text-xs text-cyan-400">
+                  <i class="fa-solid fa-rotate-right"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Selected File Indicator -->
+            <div id="trim-selected-badge" class="hidden bg-[#090d16] border border-emerald-500/40 rounded-lg px-3 py-2 text-xs text-emerald-400 flex items-center justify-between">
+              <div class="flex items-center gap-2 truncate">
+                <i class="fa-solid fa-circle-check text-emerald-400"></i>
+                <span id="trim-selected-name" class="font-medium truncate"></span>
+              </div>
+              <span id="trim-selected-duration" class="font-mono text-cyan-300 shrink-0 ml-2"></span>
             </div>
           </div>
 
@@ -902,7 +922,7 @@
       }
     }
 
-    // Fetch Video Info (Preview before download)
+    // Fetch Video Info (Full Preview Card on Screen)
     async function fetchVideoInfo() {
       const url = document.getElementById('video-url').value.trim();
       if (!url) {
@@ -911,7 +931,17 @@
       }
 
       const statusText = document.getElementById('status-text');
-      statusText.innerText = 'Analyzing link with yt-dlp...';
+      const fetchBtn = document.getElementById('fetch-info-btn');
+      const fetchText = document.getElementById('fetch-info-text');
+      const previewCard = document.getElementById('video-preview-card');
+      const errorCard = document.getElementById('preview-error-card');
+      const errorText = document.getElementById('preview-error-text');
+
+      statusText.innerText = 'កំពុងទាញយកព័ត៌មានវីដេអូ (Analyzing link)...';
+      if (fetchBtn) fetchBtn.disabled = true;
+      if (fetchText) fetchText.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Fetching...';
+      if (previewCard) previewCard.classList.add('hidden');
+      if (errorCard) errorCard.classList.add('hidden');
 
       try {
         const res = await fetch(`${API_BASE}/api/info`, {
@@ -922,12 +952,34 @@
 
         const data = await res.json();
         if (res.ok && data.status === 'ok') {
-          statusText.innerText = `Ready: "${data.title.substring(0, 45)}..." (${data.duration})`;
+          statusText.innerText = `✓ ស្គាល់វីដេអូ: "${data.title.substring(0, 45)}..." (${data.duration})`;
+
+          // Populate Preview Card
+          const thumb = document.getElementById('preview-thumb');
+          if (thumb) thumb.src = data.thumbnail || 'apple-touch-icon.png';
+          const dur = document.getElementById('preview-duration');
+          if (dur) dur.innerText = data.duration || '';
+          const srcEl = document.getElementById('preview-source');
+          if (srcEl) srcEl.innerText = data.source || 'DETECTED';
+          const uploader = document.getElementById('preview-uploader');
+          if (uploader) uploader.innerText = data.uploader || '';
+          const titleEl = document.getElementById('preview-title');
+          if (titleEl) titleEl.innerText = data.title || 'Video Title';
+
+          if (previewCard) previewCard.classList.remove('hidden');
         } else {
-          statusText.innerText = 'Error: ' + (data.error || 'Failed to extract video info');
+          const errMsg = data.error || 'Failed to extract video info';
+          statusText.innerText = 'Error: ' + errMsg;
+          if (errorText) errorText.innerText = errMsg;
+          if (errorCard) errorCard.classList.remove('hidden');
         }
       } catch (err) {
         statusText.innerText = 'Server request failed: ' + err.message;
+        if (errorText) errorText.innerText = err.message;
+        if (errorCard) errorCard.classList.remove('hidden');
+      } finally {
+        if (fetchBtn) fetchBtn.disabled = false;
+        if (fetchText) fetchText.innerText = 'Fetch Info';
       }
     }
 
@@ -1140,17 +1192,14 @@
       startDownload();
     }
 
-    // Open Download Folder
+    // Open Download Folder -> Switch to Files tab & trigger explorer on local PC
     async function openDownloadFolder() {
+      switchTab('Files');
       try {
-        const res = await fetch(`${API_BASE}/api/open_folder`, {method: 'POST'});
-        const data = await res.json();
-        if (res.ok) {
-          document.getElementById('status-text').innerText = 'Opened: ' + data.path;
-        }
-      } catch (e) {
-        alert('Error opening folder: ' + e.message);
-      }
+        fetch(`${API_BASE}/api/open_folder`, {method: 'POST'}).catch(() => {});
+      } catch (e) {}
+      const st = document.getElementById('status-text');
+      if (st) st.innerText = '📁 បើកបញ្ជីឯកសារវីដេអូដែលបានទាញយក (Downloaded Files Library)';
     }
 
     // Load Files for Trimmer & Convert Selectors
