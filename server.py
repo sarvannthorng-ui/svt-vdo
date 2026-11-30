@@ -299,6 +299,11 @@ class SVTRequestHandler(SimpleHTTPRequestHandler):
                         'quiet': True,
                         'no_warnings': True,
                         'skip_download': True,
+                        'extractor_args': {
+                            'youtube': {
+                                'player_client': ['android', 'ios', 'web']
+                            }
+                        }
                     }
                     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                         info = ydl.extract_info(url, download=False)
@@ -329,6 +334,35 @@ class SVTRequestHandler(SimpleHTTPRequestHandler):
 
             result = extract_info()
             self._send_json(result, 200 if result.get('status') == 'ok' else 500)
+            return
+
+        # API: Upload File from Local Machine/Phone
+        if path == '/api/upload':
+            try:
+                query = urllib.parse.parse_qs(parsed.query)
+                filename = query.get('filename', [''])[0]
+                if not filename:
+                    filename = self.headers.get('X-Filename', '')
+                if not filename:
+                    filename = f'upload_{int(time.time())}.mp4'
+                filename = urllib.parse.unquote(filename)
+                filename = os.path.basename(filename)
+                dest = os.path.join(DOWNLOAD_DIR, filename)
+
+                content_len = int(self.headers.get('Content-Length', 0))
+                bytes_left = content_len
+                buf_size = 64 * 1024
+                with open(dest, 'wb') as f_out:
+                    while bytes_left > 0:
+                        chunk = self.rfile.read(min(buf_size, bytes_left))
+                        if not chunk:
+                            break
+                        f_out.write(chunk)
+                        bytes_left -= len(chunk)
+
+                self._send_json({'status': 'ok', 'filename': filename, 'url': f'/downloads/{urllib.parse.quote(filename)}'})
+            except Exception as e:
+                self._send_json({'status': 'error', 'error': str(e)}, 500)
             return
 
         # API: Start Download
@@ -398,6 +432,11 @@ class SVTRequestHandler(SimpleHTTPRequestHandler):
                         'progress_hooks': [hook],
                         'quiet': True,
                         'no_warnings': True,
+                        'extractor_args': {
+                            'youtube': {
+                                'player_client': ['android', 'ios', 'web']
+                            }
+                        }
                     }
                     if FFMPEG_DIR:
                         ydl_opts['ffmpeg_location'] = FFMPEG_DIR

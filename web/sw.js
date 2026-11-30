@@ -1,4 +1,4 @@
-const CACHE_NAME = 'svt-vdo-cache-v4';
+const CACHE_NAME = 'svt-vdo-cache-v6';
 const STATIC_ASSETS = [
   '/',
   '/manifest.json',
