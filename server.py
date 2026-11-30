@@ -299,9 +299,12 @@ class SVTRequestHandler(SimpleHTTPRequestHandler):
                         'quiet': True,
                         'no_warnings': True,
                         'skip_download': True,
+                        'source_address': '0.0.0.0',
+                        'geo_bypass': True,
+                        'nocheckcertificate': True,
                         'extractor_args': {
                             'youtube': {
-                                'player_client': ['android']
+                                'player_client': ['android', 'web']
                             }
                         }
                     }
@@ -432,9 +435,12 @@ class SVTRequestHandler(SimpleHTTPRequestHandler):
                         'progress_hooks': [hook],
                         'quiet': True,
                         'no_warnings': True,
+                        'source_address': '0.0.0.0',
+                        'geo_bypass': True,
+                        'nocheckcertificate': True,
                         'extractor_args': {
                             'youtube': {
-                                'player_client': ['android']
+                                'player_client': ['android', 'web']
                             }
                         }
                     }
