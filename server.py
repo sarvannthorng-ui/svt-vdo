@@ -304,7 +304,7 @@ class SVTRequestHandler(SimpleHTTPRequestHandler):
                         'nocheckcertificate': True,
                         'extractor_args': {
                             'youtube': {
-                                'player_client': ['android', 'web']
+                                'player_client': ['visionos', 'android']
                             }
                         }
                     }
@@ -440,7 +440,7 @@ class SVTRequestHandler(SimpleHTTPRequestHandler):
                         'nocheckcertificate': True,
                         'extractor_args': {
                             'youtube': {
-                                'player_client': ['android', 'web']
+                                'player_client': ['visionos', 'android']
                             }
                         }
                     }
