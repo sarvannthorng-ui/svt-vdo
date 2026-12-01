@@ -44,6 +44,49 @@ FFMPEG_DIR = get_ffmpeg_dir()
 if FFMPEG_DIR and FFMPEG_DIR not in os.environ.get('PATH', ''):
     os.environ['PATH'] = FFMPEG_DIR + os.pathsep + os.environ.get('PATH', '')
 
+def get_cookies_file():
+    env_cookies = os.environ.get('YOUTUBE_COOKIES', '').strip()
+    if env_cookies:
+        tmp_dir = '/tmp' if os.path.isdir('/tmp') else APP_DIR
+        tmp_cookies = os.path.join(tmp_dir, 'yt_cookies.txt')
+        try:
+            with open(tmp_cookies, 'w', encoding='utf-8') as f:
+                f.write(env_cookies.replace('\\n', '\n'))
+            return tmp_cookies
+        except Exception:
+            pass
+    for candidate in (
+        '/etc/secrets/cookies.txt',
+        os.path.join(EXE_DIR, 'cookies.txt'),
+        os.path.join(APP_DIR, 'cookies.txt'),
+    ):
+        if os.path.isfile(candidate) and os.path.getsize(candidate) > 0:
+            return candidate
+    return None
+
+def build_ydl_opts(extra=None):
+    opts = {
+        'quiet': True,
+        'no_warnings': True,
+        'source_address': '0.0.0.0',
+        'geo_bypass': True,
+        'nocheckcertificate': True,
+    }
+    if FFMPEG_DIR:
+        opts['ffmpeg_location'] = FFMPEG_DIR
+    proxy_url = os.environ.get('PROXY_URL', '').strip()
+    if proxy_url:
+        opts['proxy'] = proxy_url
+    cookies_file = get_cookies_file()
+    if cookies_file:
+        opts['cookiefile'] = cookies_file
+        opts['extractor_args'] = {'youtube': {'player_client': ['web', 'mweb']}}
+    else:
+        opts['extractor_args'] = {'youtube': {'player_client': ['visionos', 'android']}}
+    if extra:
+        opts.update(extra)
+    return opts
+
 # Import yt_dlp
 try:
     import yt_dlp
@@ -295,19 +338,7 @@ class SVTRequestHandler(SimpleHTTPRequestHandler):
 
             def extract_info():
                 try:
-                    ydl_opts = {
-                        'quiet': True,
-                        'no_warnings': True,
-                        'skip_download': True,
-                        'source_address': '0.0.0.0',
-                        'geo_bypass': True,
-                        'nocheckcertificate': True,
-                        'extractor_args': {
-                            'youtube': {
-                                'player_client': ['visionos', 'android']
-                            }
-                        }
-                    }
+                    ydl_opts = build_ydl_opts({'skip_download': True})
                     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                         info = ydl.extract_info(url, download=False)
                         
@@ -430,22 +461,10 @@ class SVTRequestHandler(SimpleHTTPRequestHandler):
 
                     # Format selectors
                     out_tmpl = os.path.join(DOWNLOAD_DIR, '%(title)s.%(ext)s')
-                    ydl_opts = {
+                    ydl_opts = build_ydl_opts({
                         'outtmpl': out_tmpl,
                         'progress_hooks': [hook],
-                        'quiet': True,
-                        'no_warnings': True,
-                        'source_address': '0.0.0.0',
-                        'geo_bypass': True,
-                        'nocheckcertificate': True,
-                        'extractor_args': {
-                            'youtube': {
-                                'player_client': ['visionos', 'android']
-                            }
-                        }
-                    }
-                    if FFMPEG_DIR:
-                        ydl_opts['ffmpeg_location'] = FFMPEG_DIR
+                    })
 
                     if fmt in ['mp3', 'm4a', 'wav']:
                         ydl_opts['format'] = 'bestaudio/best'
@@ -657,15 +676,14 @@ class SVTRequestHandler(SimpleHTTPRequestHandler):
                 return
 
             try:
-                ydl_opts = {
+                ydl_opts = build_ydl_opts({
                     'skip_download': True,
                     'writesubtitles': True,
                     'writeautomaticsub': True,
                     'subtitleslangs': [lang, 'en', 'all'],
                     'subtitlesformat': 'srt/vtt/best',
                     'outtmpl': os.path.join(DOWNLOAD_DIR, '%(title)s.%(ext)s'),
-                    'quiet': True,
-                }
+                })
                 with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                     info = ydl.extract_info(url, download=True)
                 
@@ -691,7 +709,7 @@ class SVTRequestHandler(SimpleHTTPRequestHandler):
                 return
 
             try:
-                with yt_dlp.YoutubeDL({'skip_download': True, 'quiet': True}) as ydl:
+                with yt_dlp.YoutubeDL(build_ydl_opts({'skip_download': True})) as ydl:
                     info = ydl.extract_info(url, download=False)
                 
                 thumbs = []
