@@ -57,6 +57,7 @@ def get_cookies_file():
             pass
     for candidate in (
         '/etc/secrets/cookies.txt',
+        '/etc/secrets/www.youtube.com_cookies.txt',
         os.path.join(EXE_DIR, 'cookies.txt'),
         os.path.join(APP_DIR, 'cookies.txt'),
     ):
@@ -71,6 +72,7 @@ def build_ydl_opts(extra=None):
         'source_address': '0.0.0.0',
         'geo_bypass': True,
         'nocheckcertificate': True,
+        'remote_components': ['ejs:github'],
     }
     if FFMPEG_DIR:
         opts['ffmpeg_location'] = FFMPEG_DIR
@@ -80,7 +82,6 @@ def build_ydl_opts(extra=None):
     cookies_file = get_cookies_file()
     if cookies_file:
         opts['cookiefile'] = cookies_file
-        opts['extractor_args'] = {'youtube': {'player_client': ['web', 'mweb']}}
     else:
         opts['extractor_args'] = {'youtube': {'player_client': ['visionos', 'android']}}
     if extra:
@@ -270,11 +271,17 @@ class SVTRequestHandler(SimpleHTTPRequestHandler):
         if path == '/api/status':
             local_ip = get_local_ip()
             port = self.server.server_port
+            cookies_path = get_cookies_file()
             self._send_json({
                 'status': 'ok',
-                'version': '2.0',
+                'version': '2.4.1',
                 'ytdlp': yt_dlp is not None,
+                'ytdlp_version': getattr(yt_dlp.version, '__version__', '') if yt_dlp else '',
                 'ffmpeg': FFMPEG_DIR is not None,
+                'deno': shutil.which('deno') is not None,
+                'cookies': cookies_path is not None,
+                'cookies_path': cookies_path or '',
+                'proxy': bool(os.environ.get('PROXY_URL', '').strip()),
                 'download_dir': DOWNLOAD_DIR,
                 'local_ip': local_ip,
                 'port': port,
@@ -337,8 +344,13 @@ class SVTRequestHandler(SimpleHTTPRequestHandler):
                 return
 
             def extract_info():
+                logs = []
+                class YtLogger:
+                    def debug(self, msg): pass
+                    def warning(self, msg): logs.append(str(msg))
+                    def error(self, msg): logs.append(str(msg))
                 try:
-                    ydl_opts = build_ydl_opts({'skip_download': True})
+                    ydl_opts = build_ydl_opts({'skip_download': True, 'no_warnings': False, 'logger': YtLogger()})
                     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                         info = ydl.extract_info(url, download=False)
                         
@@ -364,7 +376,7 @@ class SVTRequestHandler(SimpleHTTPRequestHandler):
                         'source': info.get('extractor_key', 'Detected Source')
                     }
                 except Exception as e:
-                    return {'status': 'error', 'error': str(e)}
+                    return {'status': 'error', 'error': str(e), 'warnings': logs[-5:]}
 
             result = extract_info()
             self._send_json(result, 200 if result.get('status') == 'ok' else 500)
