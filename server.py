@@ -45,16 +45,17 @@ if FFMPEG_DIR and FFMPEG_DIR not in os.environ.get('PATH', ''):
     os.environ['PATH'] = FFMPEG_DIR + os.pathsep + os.environ.get('PATH', '')
 
 def get_cookies_file():
+    tmp_dir = '/tmp' if os.path.isdir('/tmp') else APP_DIR
+    writable_cookies = os.path.join(tmp_dir, 'yt_cookies.txt')
     env_cookies = os.environ.get('YOUTUBE_COOKIES', '').strip()
     if env_cookies:
-        tmp_dir = '/tmp' if os.path.isdir('/tmp') else APP_DIR
-        tmp_cookies = os.path.join(tmp_dir, 'yt_cookies.txt')
-        try:
-            with open(tmp_cookies, 'w', encoding='utf-8') as f:
-                f.write(env_cookies.replace('\\n', '\n'))
-            return tmp_cookies
-        except Exception:
-            pass
+        if not os.path.isfile(writable_cookies) or os.path.getsize(writable_cookies) == 0:
+            try:
+                with open(writable_cookies, 'w', encoding='utf-8') as f:
+                    f.write(env_cookies.replace('\\n', '\n'))
+            except Exception:
+                return None
+        return writable_cookies
     for candidate in (
         '/etc/secrets/cookies.txt',
         '/etc/secrets/www.youtube.com_cookies.txt',
@@ -62,6 +63,13 @@ def get_cookies_file():
         os.path.join(APP_DIR, 'cookies.txt'),
     ):
         if os.path.isfile(candidate) and os.path.getsize(candidate) > 0:
+            if candidate.startswith('/etc/secrets/'):
+                try:
+                    if not os.path.isfile(writable_cookies) or os.path.getmtime(candidate) > os.path.getmtime(writable_cookies):
+                        shutil.copy2(candidate, writable_cookies)
+                    return writable_cookies
+                except Exception:
+                    return candidate
             return candidate
     return None
 
@@ -274,7 +282,7 @@ class SVTRequestHandler(SimpleHTTPRequestHandler):
             cookies_path = get_cookies_file()
             self._send_json({
                 'status': 'ok',
-                'version': '2.4.1',
+                'version': '2.4.2',
                 'ytdlp': yt_dlp is not None,
                 'ytdlp_version': getattr(yt_dlp.version, '__version__', '') if yt_dlp else '',
                 'ffmpeg': FFMPEG_DIR is not None,
